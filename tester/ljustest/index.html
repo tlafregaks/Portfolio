@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ljustest</title>
+<style>html,body{margin:0;height:100%;background:#101b1f;overflow:hidden}body{display:grid;place-items:center}
+div{width:min(64vw,64vh);aspect-ratio:1;border-radius:50%;--x:32%;--y:26%;touch-action:none;
+background:radial-gradient(circle at var(--x) var(--y),#fff 0,#f2d3ab 7%,#c98d5d 28%,#5c3b31 58%,#17191d 88%)}</style></head>
+<body><div id="s"></div><script>
+addEventListener("pointermove",e=>{const r=s.getBoundingClientRect(),k=v=>Math.max(8,Math.min(92,v));
+s.style.setProperty("--x",k((e.clientX-r.left)/r.width*100)+"%");s.style.setProperty("--y",k((e.clientY-r.top)/r.height*100)+"%")});
+</script></body></html>
