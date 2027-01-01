@@ -129,68 +129,49 @@
     el("h2", {}, g.grupp),
     el("ul", {}, ...g.lista.map(s => el("li", {}, el("strong", {}, s.namn), s.text ? el("span", {}, s.text) : null))))));
 
-  /* 3D-formen på startsidan: trådmodell till vänster om gränsen, rendering till höger */
+  /* Startfilmen: trådmodellen ligger i övre halvan av filmen och renderingen i den nedre.
+     Båda ritas ur samma bildruta och kan därför aldrig hamna i otakt. */
   const c = $("scen");
   if (!c) return;
-  const x = c.getContext("2d"), reglage = $("delning");
-  const N = 132, M = 14, punkter = [], ytor = [];
-  const knut = t => { const r = 1 + .42 * Math.cos(3 * t); return [r * Math.cos(2 * t), r * Math.sin(2 * t), .55 * Math.sin(3 * t)]; };
-  const norm = v => { const l = Math.hypot(...v) || 1; return v.map(a => a / l); };
-  const kryss = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-  for (let i = 0; i < N; i++) {
-    const t = i / N * 2 * Math.PI, p = knut(t), q = knut(t + .01);
-    const T = norm(q.map((a, k) => a - p[k])), B = norm(kryss(T, q.map((a, k) => a + p[k]))), S = kryss(B, T);
-    for (let j = 0; j < M; j++) {
-      const a = j / M * 2 * Math.PI, n = S.map((s, k) => s * Math.cos(a) + B[k] * Math.sin(a));
-      punkter.push({ p: p.map((v, k) => v + n[k] * .27), n });
-      const i2 = (i + 1) % N, j2 = (j + 1) % M;
-      ytor.push([i*M+j, i2*M+j, i2*M+j2, i*M+j2]);
-    }
-  }
-  const nyckel = norm([-.55, .75, .6]), kant = norm([.85, -.2, -.25]), halv = norm([nyckel[0], nyckel[1], nyckel[2] + 1]);
-  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-  let vinkel = .5;
+  if (!I.startfilm) { c.closest(".scen").remove(); return; }
+  const x = c.getContext("2d"), reglage = $("delning"), knapp = $("paus");
+  $("scentitel").textContent = I.startfilm.titel || "";
+  c.setAttribute("aria-label", `${I.startfilm.titel || "3D-modell"} som roterar, till vänster som trådmodell och till höger färdigrenderad`);
+  const stilla = new Image(), film = el("video", { muted: true, loop: true, playsInline: true, preload: "auto" });
   const bild = () => {
-    const W = c.width, H = c.height, s = Math.min(W / 4.3, H / 3.9), g = W * reglage.value / 100;
-    const ca = Math.cos(vinkel), sa = Math.sin(vinkel), cb = Math.cos(.55), sb = Math.sin(.55);
-    const vrid = ([a, b, d]) => { const u = a*ca + d*sa, w = -a*sa + d*ca; return [u, b*cb - w*sb, b*sb + w*cb]; };
-    const P = punkter.map(o => { const r = vrid(o.p), f = 6 / (6 - r[2]); return { x: W/2 + r[0]*f*s, y: H/2 - r[1]*f*s, z: r[2], n: vrid(o.n) }; });
-    x.clearRect(0, 0, W, H);
-    const lista = ytor.map(f => ({ f, z: (P[f[0]].z + P[f[1]].z + P[f[2]].z + P[f[3]].z) / 4 })).sort((a, b) => a.z - b.z);
-    const vag = f => { x.beginPath(); f.forEach((k, i) => i ? x.lineTo(P[k].x, P[k].y) : x.moveTo(P[k].x, P[k].y)); x.closePath(); };
-    x.lineWidth = Math.max(1, W / 1100); x.lineJoin = "round";
-    for (const del of [0, 1]) {
-      x.save(); x.beginPath(); x.rect(del ? g : 0, 0, del ? W - g : g, H); x.clip();
-      for (const { f } of lista) {
-        const n = norm([0, 1, 2].map(k => P[f[0]].n[k] + P[f[2]].n[k]));
-        if (n[2] < -.3) continue;
-        vag(f);
-        if (del) {
-          const d = Math.max(0, dot(n, nyckel)), r = Math.max(0, dot(n, kant)), sp = Math.pow(Math.max(0, dot(n, halv)), 38);
-          const farg = [26 + 205*d + 50*r + 120*sp, 30 + 158*d + 105*r + 115*sp, 36 + 112*d + 190*r + 105*sp].map(v => Math.min(255, v) | 0);
-          x.fillStyle = x.strokeStyle = `rgb(${farg})`; x.fill(); x.stroke();
-        } else { x.fillStyle = "#18262b"; x.strokeStyle = "#8fb0b3"; x.fill(); x.stroke(); }
-      }
-      x.restore();
-    }
-    x.fillStyle = "#e8ede8"; x.fillRect(g - x.lineWidth, 0, x.lineWidth * 2, H);
+    const k = film.readyState >= 2 ? film : stilla, b = k.videoWidth || k.naturalWidth, h = (k.videoHeight || k.naturalHeight) / 2;
+    if (!b) return;
+    const W = c.width, H = c.height, g = Math.round(W * reglage.value / 100), sg = b * g / W;
+    if (g > 0) x.drawImage(k, 0, 0, sg, h - 1, 0, 0, g, H);
+    if (g < W) x.drawImage(k, sg, h + 1, b - sg, h - 1, g, 0, W - g, H);
+    const l = Math.max(2, W / 600);
+    x.fillStyle = "#e8ede8"; x.fillRect(g - l / 2, 0, l, H);
   };
-  const storlek = () => {
+  new ResizeObserver(() => {
     const d = Math.min(devicePixelRatio || 1, 2);
-    c.width = c.clientWidth * d; c.height = c.clientHeight * d; bild();
+    c.width = Math.min(1440, Math.round(c.clientWidth * d)); c.height = Math.round(c.width * 9 / 16); bild();
+  }).observe(c);
+  stilla.onload = bild; stilla.src = I.startfilm.omslag;
+  film.onloadeddata = film.onseeked = bild;
+  film.onerror = () => { knapp.remove(); stilla.naturalWidth || c.replaceWith(saknas(I.startfilm.fil)); };
+  film.src = I.startfilm.fil;
+
+  let vill = !matchMedia("(prefers-reduced-motion: reduce)").matches, synlig = true;
+  const text = () => { knapp.textContent = vill ? "Pausa" : "Spela"; };
+  const uppdatera = () => {
+    text();
+    if (vill && synlig) film.play().catch(e => { if (e.name === "NotAllowedError") { vill = false; text(); } });
+    else film.pause();
   };
-  new ResizeObserver(storlek).observe(c);
+  knapp.onclick = () => { vill = !vill; uppdatera(); };
+  new IntersectionObserver(l => { synlig = l[l.length - 1].isIntersecting; uppdatera(); }).observe(c);
+  const steg = () => { if (!film.paused) bild(); requestAnimationFrame(steg); };
+  requestAnimationFrame(steg);
+
   reglage.addEventListener("input", bild);
   let drar = false;
   const flytta = e => { const r = c.getBoundingClientRect(); reglage.value = (e.clientX - r.left) / r.width * 100; bild(); };
   c.addEventListener("pointerdown", e => { drar = true; c.setPointerCapture(e.pointerId); flytta(e); });
   c.addEventListener("pointermove", e => drar && flytta(e));
   ["pointerup", "pointercancel"].forEach(h => c.addEventListener(h, () => { drar = false; }));
-  c.style.cursor = "ew-resize";
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    let synlig = true, forra = 0;
-    new IntersectionObserver(l => { synlig = l[0].isIntersecting; }).observe(c);
-    const steg = t => { if (synlig && t - forra > 30) { vinkel += Math.min(t - forra, 60) * .00022; forra = t; bild(); } requestAnimationFrame(steg); };
-    requestAnimationFrame(steg);
-  }
 })();

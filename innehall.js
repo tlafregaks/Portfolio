@@ -20,6 +20,11 @@ const INNEHALL = {
     { namn: "Skills",    sida: "skills.html" },
   ],
 
+  /* STARTFILMEN högst upp, med reglaget mellan trådmodell och rendering.
+     Filmen har trådmodellen i övre halvan och renderingen i den nedre.
+     Ta bort hela raden om du inte vill visa någon startfilm. */
+  startfilm: { fil: "filmer/rollerskates-jamforelse.mp4", omslag: "bilder/rollerskates-jamforelse.jpg", titel: "Rollerskates" },
+
   /* GALLERIET. Visas i samma ordning som här.
      Bild:    { fil: "bilder/namn.jpg", titel: "...", text: "..." },
      Film:    { fil: "filmer/namn.mp4", omslag: "bilder/namn.jpg", titel: "...", text: "..." },

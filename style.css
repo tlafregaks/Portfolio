@@ -24,9 +24,13 @@ nav a:hover{color:var(--text)}
 nav a[aria-current]{color:var(--text);border-color:var(--accent)}
 footer{padding:1.5rem clamp(1rem,4vw,3.5rem);color:var(--svag);background:var(--djup);display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
 
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:2rem;margin-bottom:4rem}
+.hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:center;gap:2.5rem;margin-bottom:4rem}
 .hero-text p{font-size:1.375rem;line-height:1.4;max-width:30ch;color:var(--svag)}
-.scen canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:pan-y}
+.scen canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:ew-resize;background:var(--djup)}
+.hero h1{font-size:clamp(2.75rem,5.6vw,5rem)}
+.scenrad{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.scenrad strong{font-weight:500;font-size:1.125rem}
+.scenrad button{min-height:2.75rem;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.3em}
 .delning{display:flex;align-items:center;gap:1rem;color:var(--svag);font-size:.95rem}
 .delning input{flex:1;min-width:0;height:2.75rem;accent-color:var(--accent);cursor:ew-resize}
 
@@ -67,4 +71,4 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .grupp:first-child li strong{font-size:clamp(2.25rem,6vw,4.5rem);color:var(--accent)}
 .fel{background:#5b2329;padding:1rem;max-width:none}
 
-@media(max-width:760px){.hero,.grupp{grid-template-columns:minmax(0,1fr)}.hero{gap:1rem;margin-bottom:3rem}.verk{flex-basis:100%;max-width:none}}
+@media(max-width:900px){.hero,.grupp{grid-template-columns:minmax(0,1fr)}.hero{gap:1rem;margin-bottom:3rem}.verk{flex-basis:100%;max-width:none}}

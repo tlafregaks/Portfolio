@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header id="topp"></header>
@@ -19,8 +19,9 @@
     <p data-text="presentation"></p>
   </div>
   <div class="scen">
-    <canvas id="scen" role="img" aria-label="En roterande 3D-form, till vänster som trådmodell och till höger färdigrenderad"></canvas>
-    <label class="delning"><span>Trådmodell</span><input id="delning" type="range" min="0" max="100" value="46" aria-label="Flytta gränsen mellan trådmodell och rendering"><span>Rendering</span></label>
+    <canvas id="scen" role="img" width="1440" height="810"></canvas>
+    <label class="delning"><span>Trådmodell</span><input id="delning" type="range" min="0" max="100" step="0.1" value="50" aria-label="Flytta gränsen mellan trådmodell och rendering"><span>Rendering</span></label>
+    <div class="scenrad"><strong id="scentitel"></strong><button id="paus" type="button">Pausa</button></div>
   </div>
 </section>
 <section aria-labelledby="arbeten">
@@ -30,7 +31,7 @@
 </main>
 <footer id="fot"></footer>
 <noscript><p class="fel">Sidan behöver JavaScript för att visa innehållet.</p></noscript>
-<script src="innehall.js"></script>
-<script src="script.js"></script>
+<script src="innehall.js?v=2"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>
